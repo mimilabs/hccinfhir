@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List, Optional, Dict, Tuple
 from pydantic import BaseModel
 from hccinfhir.datamodels import ServiceLevelData
@@ -26,14 +27,14 @@ class ClaimContext(BaseModel):
     last_nm1_qualifier: Optional[str] = None
 
 def parse_date(date_str: str) -> Optional[str]:
-    """Convert 8-digit date string to ISO format YYYY-MM-DD"""
+    """Convert a valid 8-digit date to ISO format, or return None."""
     if not isinstance(date_str, str) or len(date_str) != 8:
         return None
     try:
         year, month, day = int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8])
-        if not (1900 <= year <= 2100 and 1 <= month <= 12 and 1 <= day <= 31):
+        if not 1900 <= year <= 2100:
             return None
-        return f"{year:04d}-{month:02d}-{day:02d}"
+        return date(year, month, day).isoformat()
     except ValueError:
         return None
 

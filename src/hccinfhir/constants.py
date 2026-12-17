@@ -62,6 +62,20 @@ def get_clinical_model_name(model_name: str) -> str:
         return "RxHCC Model V08"
     return model_name
 
+
+def get_hierarchy_model_name(model_name: str) -> str:
+    """Return the model supplying hierarchy rules.
+
+    Distinct from get_clinical_model_name: clinical inputs (mappings, edits,
+    labels, chronic flags) may be shared across models that still carry their
+    own hierarchies. LEAD ships its own LC2/LP1 hierarchy rows while reusing
+    V28 clinical data, so it must resolve to itself here. The RxHCC 2027
+    plan variants have no hierarchy rows of their own and share V08's.
+    """
+    if model_name in RXHCC_V08_MODELS:
+        return "RxHCC Model V08"
+    return model_name
+
 # =============================================================================
 # DUAL ELIGIBILITY CODES
 # =============================================================================

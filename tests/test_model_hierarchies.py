@@ -1,5 +1,6 @@
 import pytest
 from hccinfhir.model_hierarchies import apply_hierarchies
+from hccinfhir.constants import get_hierarchy_model_name
 from hccinfhir.defaults import hierarchies_default
 
 def test_basic_hierarchy():
@@ -77,3 +78,32 @@ def test_invalid_model():
     result = apply_hierarchies(cc_set, "INVALID_MODEL", {})
     # Should still apply default hierarchies but no special rules
     assert "17" in result 
+
+def test_hierarchy_model_name_resolution():
+    """RxHCC variants share V08 hierarchies; every other model keeps its own.
+
+    LEAD is the case that matters: it reuses V28 clinical data but ships its
+    own LC2/LP1 hierarchy rows, so it must not resolve to V28 here.
+    """
+    assert get_hierarchy_model_name("RxHCC Model V08 PDP_ONLY") == "RxHCC Model V08"
+    assert get_hierarchy_model_name("RxHCC Model V08 MAPD_ONLY") == "RxHCC Model V08"
+    assert get_hierarchy_model_name("RxHCC Model V08") == "RxHCC Model V08"
+    assert get_hierarchy_model_name("CMMI-HCC Concurrent Model V2") == "CMMI-HCC Concurrent Model V2"
+    assert get_hierarchy_model_name("CMMI-HCC Prospective Model V1") == "CMMI-HCC Prospective Model V1"
+    assert get_hierarchy_model_name("CMS-HCC Model V28") == "CMS-HCC Model V28"
+
+def test_lead_uses_own_hierarchies_not_v28():
+    """LEAD hierarchy lookups must come from the LEAD rows, not V28's."""
+    test_hierarchies = {
+        ("17", "CMS-HCC Model V28"): {"18", "19"},
+        ("17", "CMMI-HCC Concurrent Model V2"): {"18"},
+    }
+    result = apply_hierarchies({"17", "18", "19"}, "CMMI-HCC Concurrent Model V2", test_hierarchies)
+    assert result == {"17", "19"}
+
+def test_rxhcc_variants_resolve_to_v08_hierarchies():
+    """2027 plan variants have no hierarchy rows of their own."""
+    for model_name in ("RxHCC Model V08 PDP_AND_MAPD", "RxHCC Model V08 PDP_ONLY",
+                       "RxHCC Model V08 MAPD_ONLY"):
+        result = apply_hierarchies({"30", "31"}, model_name, hierarchies_default)
+        assert result == {"30"}, model_name

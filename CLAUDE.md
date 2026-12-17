@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Information
 
-**Current Version**: 0.1.5
+**Current Version**: 0.5.1
 **Package Name**: hccinfhir
 **Description**: A Python library for calculating HCC (Hierarchical Condition Category) risk adjustment scores from healthcare claims data
 **License**: Apache 2.0

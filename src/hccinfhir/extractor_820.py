@@ -24,6 +24,7 @@ Typical loop structure within an 820:
   Trailer: SE > GE > IEA
 """
 
+from datetime import date
 from typing import Optional
 from .datamodels import PaymentData, PaymentDetail, RemittanceEntry
 
@@ -37,11 +38,21 @@ def _get(elements: list, index: int, default: str = "") -> str:
 
 
 def _parse_date(date_str: str) -> Optional[str]:
-    """Convert YYYYMMDD to ISO YYYY-MM-DD. Returns None for invalid input."""
+    """Convert YYYYMMDD to ISO YYYY-MM-DD. Returns None for invalid input.
+
+    Validates against the calendar, so impossible dates such as 00009999
+    return None rather than an ISO-shaped string.
+    """
     s = date_str.strip() if date_str else ""
     if len(s) != 8 or not s.isdigit():
         return None
-    return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+    try:
+        year, month, day = int(s[:4]), int(s[4:6]), int(s[6:8])
+        if not 1900 <= year <= 2100:
+            return None
+        return date(year, month, day).isoformat()
+    except ValueError:
+        return None
 
 
 def _parse_amount(amount_str: str) -> Optional[float]:

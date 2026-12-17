@@ -1,3 +1,65 @@
+# CHANGELOG v0.5.1 — RxHCC V08 hierarchies and X12 calendar dates
+
+## Summary
+
+Fixes RxHCC V08 hierarchy and label lookups, wires the 2027 RxHCC plan variants
+into mappings, hierarchies, and NonAged interactions, and stops the X12 parsers
+from emitting dates that cannot exist.
+
+## Fixes
+
+- RxHCC hierarchies and labels are now keyed under `RxHCC Model V08`. The
+  bundled reference data stores these rows with model version `R08`, which the
+  loaders turned into `"RxHCC Model R08"` — a key nothing ever looked up. As a
+  result no RxHCC hierarchy was applied and every RxHCC label resolved to
+  `None`. Label codes are also stripped as a leading `RXHCC`/`HCC` prefix rather
+  than by substring removal, which had turned `RXHCC1` into `RX1`.
+- The 2027 RxHCC plan variants (`PDP_AND_MAPD`, `PDP_ONLY`, `MAPD_ONLY`) now
+  resolve to `RxHCC Model V08` for diagnosis mappings, edits, labels, and
+  hierarchies, and are recognised by the `NonAged_RXHCC*` interactions. Scoring
+  these models previously returned an empty `hcc_list` and omitted the
+  interactions entirely.
+- X12 837, 834, and 820 parsers reject impossible calendar dates. `20230229` and
+  `20240431` previously came back as ISO-shaped strings (`2023-02-29`,
+  `2024-04-31`), and the 820 parser performed no calendar validation at all, so
+  `00009999` became `0000-99-99`. All three now return `None`, matching their
+  documented contract for unparseable input. This matters most in the 834, where
+  `coverage_end_date` feeds the `is_losing_medicaid()` date math.
+
+## Internal
+
+- Added `get_hierarchy_model_name()` alongside `get_clinical_model_name()`.
+  Clinical inputs (mappings, edits, labels, chronic flags) and hierarchies are
+  resolved separately, because a model can share another's clinical data while
+  carrying its own hierarchies — which is exactly what LEAD does. Hierarchy
+  lookups are a single unconditional dictionary access again, instead of a
+  per-CC fallback between two models' rows.
+
+## Upgrade notes (scores may change)
+
+- `RxHCC Model V08` scores change wherever a parent/child RxHCC pair was
+  previously counted twice. For example, `["E11.22", "E11.9"]` at age 70, female,
+  low income now scores RxHCC 30 only (RAF 1.092) instead of both 30 and 31
+  (RAF 1.472). This brings the model in line with the CMS RxHCC V08 hierarchy,
+  where 30 is a parent of 31.
+- `RxHCC Model V08` results now carry populated HCC labels where they were
+  previously `None`.
+- Code reading `service_date`, `coverage_end_date`, or 820 payment dates should
+  expect `None` for input that was previously returned as a malformed date
+  string.
+- No other model's output changes. Verified by comparing HCC lists and risk
+  scores across all 11 supported models, both bundled coefficient files, and
+  three demographic profiles before and after.
+
+## Contributors
+
+- @chenyangsu — RxHCC V08 variant mappings, hierarchies, labels, and NonAged
+  interactions (#14).
+- @anaba5is — X12 837 calendar date validation (#15), extended here to the 834
+  and 820 parsers.
+
+---
+
 # CHANGELOG v0.5.0 — LEAD CMMI-HCC models
 
 ## Summary

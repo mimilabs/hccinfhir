@@ -154,26 +154,31 @@ def get_segment_value(segment: List[str], index: int, default: Optional[str] = N
 
 
 def parse_date(date_str: str) -> Optional[str]:
-    """Convert 8-digit date string (YYYYMMDD) to ISO format (YYYY-MM-DD)"""
+    """Convert a valid 8-digit date (YYYYMMDD) to ISO format, or return None.
+
+    Impossible calendar dates such as 20230229 return None rather than an
+    ISO-shaped string, so downstream date math never sees a date that
+    cannot exist.
+    """
     if not date_str or len(date_str) < 8:
         return None
     try:
         year, month, day = int(date_str[:4]), int(date_str[4:6]), int(date_str[6:8])
-        if 1900 <= year <= 2100 and 1 <= month <= 12 and 1 <= day <= 31:
-            return f"{year:04d}-{month:02d}-{day:02d}"
+        if not 1900 <= year <= 2100:
+            return None
+        return date(year, month, day).isoformat()
     except (ValueError, IndexError):
-        pass
-    return None
+        return None
 
 
 def parse_yymmdd(date_str: str) -> Optional[str]:
-    """Convert 6-digit date (YYMMDD) to ISO format"""
+    """Convert a valid 6-digit date (YYMMDD) to ISO format, or return None."""
     if not date_str or len(date_str) < 6:
         return None
     try:
         yy = int(date_str[:2])
         year = 2000 + yy if yy < 50 else 1900 + yy
-        return f"{year}-{date_str[2:4]}-{date_str[4:6]}"
+        return date(year, int(date_str[2:4]), int(date_str[4:6])).isoformat()
     except (ValueError, IndexError):
         return None
 

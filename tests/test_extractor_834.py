@@ -6,6 +6,7 @@ from hccinfhir.extractor_834 import (
     is_medicaid_terminated,
     medicaid_status_summary,
     parse_date,
+    parse_yymmdd,
     calculate_age,
     determine_dual_status,
     classify_dual_benefit_level,
@@ -32,6 +33,32 @@ def test_parse_date():
     assert parse_date("invalid") is None
     assert parse_date("999999999") is None
     assert parse_date("") is None
+
+@pytest.mark.parametrize(("raw", "expected"), [
+    ("20230229", None),      # 2023 is not a leap year
+    ("20240431", None),      # April has 30 days
+    ("20240000", None),      # month and day cannot be zero
+    ("20241301", None),      # month 13 does not exist
+    ("20240229", "2024-02-29"),  # valid leap day
+])
+def test_parse_date_rejects_impossible_calendar_dates(raw, expected):
+    """Impossible dates return None instead of an ISO-shaped string.
+
+    coverage_end_date feeds is_losing_medicaid() date math, so a date that
+    cannot exist must never reach it.
+    """
+    assert parse_date(raw) == expected
+
+@pytest.mark.parametrize(("raw", "expected"), [
+    ("250108", "2025-01-08"),
+    ("551231", "1955-12-31"),
+    ("230229", None),
+    ("251399", None),
+    ("", None),
+])
+def test_parse_yymmdd(raw, expected):
+    """6-digit dates are validated against the calendar as well."""
+    assert parse_yymmdd(raw) == expected
 
 def test_calculate_age():
     """Test age calculation"""

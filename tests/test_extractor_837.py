@@ -57,6 +57,27 @@ def test_extract_sld_complete_claim():
     assert sld[0].modifiers == ["25", "59"]
     assert sld[0].service_date == "2023-04-15"
 
+@pytest.mark.parametrize(("dtp_date", "service_date"), [
+    ("20230229", None),
+    ("20240431", None),
+    ("20240229", "2024-02-29"),
+])
+def test_extract_sld_validates_service_date(dtp_date, service_date):
+    x12_data = (
+        "GS*HC*SUBMITTER*RECEIVER*20240501*1200*1*X*005010X222A1~"
+        "ST*837*0001*005010X222A1~"
+        "CLM*SYNTHETIC*50~"
+        "LX*1~"
+        "SV1*HC:99213*50*UN*1~"
+        f"DTP*472*D8*{dtp_date}~"
+        "SE*6*0001~"
+    )
+
+    sld = extract_sld(x12_data, format="837")
+
+    assert len(sld) == 1
+    assert sld[0].service_date == service_date
+
 def test_extract_sld_empty_input():
     with pytest.raises(TypeError):
         extract_sld("", format="837")

@@ -35,6 +35,17 @@ from emitting dates that cannot exist.
   lookups are a single unconditional dictionary access again, instead of a
   per-CC fallback between two models' rows.
 
+- Unified the `(model_domain, model_version)` to model-name reconstruction that
+  `utils.py` previously spelled four different ways, one per loader. The data
+  files encode those columns inconsistently — `V28` in hierarchies and labels,
+  `C28`/`D24`/`R08` in coefficients, `R08_PDP_ONLY` for plan variants, `LC2`/`LP1`
+  for LEAD, and a pre-prefixed `CMS-HCC ESRD` domain in the chronic flags — and
+  only the coefficient loader understood the letter-prefixed forms. A single
+  `_build_model_name()` now serves all four, so a `C28`-style code appearing in a
+  hierarchy or label file resolves correctly instead of producing an unreachable
+  key the way `R08` did. Verified key-identical: same model names, same key
+  counts, and same full key sets for every bundled reference file.
+
 ## Upgrade notes (scores may change)
 
 - `RxHCC Model V08` scores change wherever a parent/child RxHCC pair was

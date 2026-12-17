@@ -53,6 +53,55 @@ def resolve_data_file(file_path: str) -> str:
     )
 
 
+def _build_model_name(model_domain: str, model_version: str) -> ModelName:
+    """Rebuild a canonical model name from a reference file's domain/version.
+
+    The bundled data files do not agree on how they encode either column:
+
+        is_chronic    domain already prefixed ("CMS-HCC ESRD"), version "V21"
+        hierarchies   domain bare ("ESRD"),  version "V20" / "R08" / "LC2"
+        coefficients  domain bare ("ESRD"),  version "D21" / "R08_PDP_ONLY"
+        labels        domain bare ("ESRD"),  version "V20" / "R05"
+
+    Every loader therefore needs the same three steps, and used to spell them
+    four slightly different ways. Divergence here fails silently - a wrong key
+    yields an empty lookup and a quietly incorrect RAF score rather than an
+    error - which is how RxHCC hierarchies and labels ended up under the
+    unreachable key "RxHCC Model R08".
+
+    Args:
+        model_domain: model_domain column, e.g. "CMS-HCC", "ESRD", "RxHCC"
+        model_version: model_version column, e.g. "V28", "C28", "R08_PDP_ONLY"
+
+    Returns:
+        Canonical model name, e.g. "CMS-HCC ESRD Model V21",
+        "RxHCC Model V08 PDP_ONLY".
+    """
+    # LEAD carries explicit names rather than a version number.
+    if model_domain == 'CMMI-HCC':
+        if model_version == 'LC2':
+            return LEAD_CONCURRENT_MODEL
+        if model_version == 'LP1':
+            return LEAD_PROSPECTIVE_MODEL
+
+    # Split an optional plan variant: "R08_PDP_ONLY" -> "R08" + "PDP_ONLY"
+    base_version, _, variant = model_version.partition('_')
+
+    # ESRD rows name the domain bare; is_chronic already prefixes it.
+    if model_domain == 'ESRD':
+        model_domain = 'CMS-HCC ESRD'
+
+    # Version codes vary by file only in their leading letter: V28/C28 -> V28,
+    # D21 -> V21, R08 -> V08. Trailing digits are the version number.
+    version_num = base_version[-2:]
+    version = f"V{version_num}" if version_num.isdigit() else base_version
+
+    model_name = f"{model_domain} Model {version}"
+    if variant:
+        model_name = f"{model_name} {variant}"
+    return model_name
+
+
 def load_is_chronic(file_path: str) -> Dict[Tuple[str, ModelName], bool]:
     """
     Load a CSV file into a dictionary mapping (cc, model_name) to a boolean value indicating whether the HCC is chronic.
@@ -82,7 +131,7 @@ def load_is_chronic(file_path: str) -> Dict[Tuple[str, ModelName], bool]:
         try:
             hcc, is_chronic, model_version, model_domain = line.strip().split(',')
             cc = hcc.replace('HCC', '')
-            model_name = f"{model_domain} Model {model_version}"
+            model_name = _build_model_name(model_domain, model_version)
             key = (cc, model_name)
             if key not in mapping:
                 mapping[key] = (is_chronic == 'Y')
@@ -187,17 +236,7 @@ def load_hierarchies(file_path: str) -> Dict[Tuple[str, ModelName], Set[str]]:
             parts = line.strip().split(',')
             cc_parent, cc_child, model_domain, model_version = parts[0], parts[1], parts[2], parts[3]
 
-            # Construct model name based on domain
-            if model_domain == 'CMMI-HCC' and model_version == 'LC2':
-                model_name = LEAD_CONCURRENT_MODEL
-            elif model_domain == 'CMMI-HCC' and model_version == 'LP1':
-                model_name = LEAD_PROSPECTIVE_MODEL
-            elif model_domain == 'ESRD':
-                model_name = f"CMS-HCC {model_domain} Model {model_version}"
-            elif model_domain == 'RxHCC' and model_version.startswith('R'):
-                model_name = f"{model_domain} Model V{model_version[1:]}"
-            else:
-                model_name = f"{model_domain} Model {model_version}"
+            model_name = _build_model_name(model_domain, model_version)
 
             key = (cc_parent, model_name)
             if key not in hierarchies:
@@ -241,32 +280,7 @@ def load_coefficients(file_path: str) -> Dict[Tuple[str, ModelName], float]:
             parts = line.strip().split(',')
             coefficient, value, model_domain, model_version = parts[0], parts[1], parts[2], parts[3]
 
-            if model_domain == 'CMMI-HCC' and model_version == 'LC2':
-                model_name = LEAD_CONCURRENT_MODEL
-            elif model_domain == 'CMMI-HCC' and model_version == 'LP1':
-                model_name = LEAD_PROSPECTIVE_MODEL
-            else:
-                model_name = None
-
-            # Extract version number and optional variant suffix
-            # Handles: "C28", "R08", "D24" (old) and "R08_PDP_AND_MAPD" (new)
-            if '_' in model_version:
-                # New format with variant: "R08_PDP_AND_MAPD" -> version="08", variant="PDP_AND_MAPD"
-                version_num = model_version[1:3]
-                variant = model_version[4:]  # Everything after "R08_"
-            else:
-                # Old format: "C28", "R08", "D24" -> version="28", "08", "24"
-                version_num = model_version[-2:]
-                variant = None
-
-            # Construct model name based on domain
-            if model_name is None:
-                if model_domain == 'ESRD':
-                    model_name = f"CMS-HCC {model_domain} Model V{version_num}"
-                else:
-                    model_name = f"{model_domain} Model V{version_num}"
-                    if variant:
-                        model_name = f"{model_name} {variant}"
+            model_name = _build_model_name(model_domain, model_version)
 
             key = (coefficient.lower(), model_name)
             coefficients[key] = float(value)
@@ -371,13 +385,7 @@ def load_labels(file_path: str) -> Dict[Tuple[str, ModelName], str]:
                     label_parts.append(p)
                 label = ','.join(label_parts).strip('"')
 
-            # Construct model name based on domain
-            if model_domain == 'ESRD':
-                model_name = f"CMS-HCC {model_domain} Model {model_version}"
-            elif model_domain == 'RxHCC' and model_version.startswith('R'):
-                model_name = f"{model_domain} Model V{model_version[1:]}"
-            else:
-                model_name = f"{model_domain} Model {model_version}"
+            model_name = _build_model_name(model_domain, model_version)
 
             key = (cc, model_name)
             if key not in labels:

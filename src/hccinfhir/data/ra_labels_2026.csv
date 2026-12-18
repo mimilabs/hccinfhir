@@ -1,4 +1,89 @@
 cc,label,model_domain,model_version,model_fullname
+HCC1,HIV/AIDS,CMMI-HCC,RC1,RC1L1
+HCC10,Lymphoma and Other Cancers,CMMI-HCC,RC1,RC1L1
+HCC100,Ischemic or Unspecified Stroke,CMMI-HCC,RC1,RC1L1
+HCC103,Hemiplegia/Hemiparesis,CMMI-HCC,RC1,RC1L1
+HCC104,"Monoplegia, Other Paralytic Syndromes",CMMI-HCC,RC1,RC1L1
+HCC106,Atherosclerosis of the Extremities with Ulceration or Gangrene,CMMI-HCC,RC1,RC1L1
+HCC107,Vascular Disease with Complications,CMMI-HCC,RC1,RC1L1
+HCC108,Vascular Disease,CMMI-HCC,RC1,RC1L1
+HCC11,"Colorectal, Bladder, and Other Cancers",CMMI-HCC,RC1,RC1L1
+HCC110,Cystic Fibrosis,CMMI-HCC,RC1,RC1L1
+HCC111,Chronic Obstructive Pulmonary Disease,CMMI-HCC,RC1,RC1L1
+HCC112,Fibrosis of Lung and Other Chronic Lung Disorders,CMMI-HCC,RC1,RC1L1
+HCC114,Aspiration and Specified Bacterial Pneumonias,CMMI-HCC,RC1,RC1L1
+HCC115,"Pneumococcal Pneumonia, Empyema, Lung Abscess",CMMI-HCC,RC1,RC1L1
+HCC12,"Breast, Prostate, and Other Cancers and Tumors",CMMI-HCC,RC1,RC1L1
+HCC122,Proliferative Diabetic Retinopathy and Vitreous Hemorrhage,CMMI-HCC,RC1,RC1L1
+HCC124,Exudative Macular Degeneration,CMMI-HCC,RC1,RC1L1
+HCC135,Acute Renal Failure,CMMI-HCC,RC1,RC1L1
+HCC136,"Chronic Kidney Disease, Stage 5",CMMI-HCC,RC1,RC1L1
+HCC137,"Chronic Kidney Disease, Severe (Stage 4)",CMMI-HCC,RC1,RC1L1
+HCC138,"Chronic Kidney Disease, Moderate (Stage 3)",CMMI-HCC,RC1,RC1L1
+HCC157,"Pressure Ulcer of Skin with Necrosis Through to Muscle, Tendon, or Bone",CMMI-HCC,RC1,RC1L1
+HCC158,Pressure Ulcer of Skin with Full Thickness Skin Loss,CMMI-HCC,RC1,RC1L1
+HCC159,Pressure Ulcer of Skin with Partial Thickness Skin Loss,CMMI-HCC,RC1,RC1L1
+HCC161,"Chronic Ulcer of Skin, Except Pressure",CMMI-HCC,RC1,RC1L1
+HCC162,Severe Skin Burn or Condition,CMMI-HCC,RC1,RC1L1
+HCC166,Severe Head Injury,CMMI-HCC,RC1,RC1L1
+HCC167,Major Head Injury,CMMI-HCC,RC1,RC1L1
+HCC169,Vertebral Fractures without Spinal Cord Injury,CMMI-HCC,RC1,RC1L1
+HCC17,Diabetes with Acute Complications,CMMI-HCC,RC1,RC1L1
+HCC170,Hip Fracture/Dislocation,CMMI-HCC,RC1,RC1L1
+HCC173,Traumatic Amputations and Complications,CMMI-HCC,RC1,RC1L1
+HCC176,Complications of Specified Implanted Device or Graft,CMMI-HCC,RC1,RC1L1
+HCC18,Diabetes with Chronic Complications,CMMI-HCC,RC1,RC1L1
+HCC186,Major Organ Transplant or Replacement Status,CMMI-HCC,RC1,RC1L1
+HCC188,Artificial Openings for Feeding or Elimination,CMMI-HCC,RC1,RC1L1
+HCC189,"Amputation Status, Lower Limb/Amputation Complications",CMMI-HCC,RC1,RC1L1
+HCC19,Diabetes without Complication,CMMI-HCC,RC1,RC1L1
+HCC2,"Septicemia, Sepsis, Systemic Inflammatory Response Syndrome/Shock",CMMI-HCC,RC1,RC1L1
+HCC21,Protein-Calorie Malnutrition,CMMI-HCC,RC1,RC1L1
+HCC22,Morbid Obesity,CMMI-HCC,RC1,RC1L1
+HCC23,Other Significant Endocrine and Metabolic Disorders,CMMI-HCC,RC1,RC1L1
+HCC27,End-Stage Liver Disease,CMMI-HCC,RC1,RC1L1
+HCC28,Cirrhosis of Liver,CMMI-HCC,RC1,RC1L1
+HCC29,Chronic Hepatitis,CMMI-HCC,RC1,RC1L1
+HCC33,Intestinal Obstruction/Perforation,CMMI-HCC,RC1,RC1L1
+HCC34,Chronic Pancreatitis,CMMI-HCC,RC1,RC1L1
+HCC35,Inflammatory Bowel Disease,CMMI-HCC,RC1,RC1L1
+HCC39,Bone/Joint/Muscle Infections/Necrosis,CMMI-HCC,RC1,RC1L1
+HCC40,Rheumatoid Arthritis and Inflammatory Connective Tissue Disease,CMMI-HCC,RC1,RC1L1
+HCC46,Severe Hematological Disorders,CMMI-HCC,RC1,RC1L1
+HCC47,Disorders of Immunity,CMMI-HCC,RC1,RC1L1
+HCC48,Coagulation Defects and Other Specified Hematological Disorders,CMMI-HCC,RC1,RC1L1
+HCC51,Dementia With Complications,CMMI-HCC,RC1,RC1L1
+HCC52,Dementia Without Complication,CMMI-HCC,RC1,RC1L1
+HCC54,Substance Use with Psychotic Complications,CMMI-HCC,RC1,RC1L1
+HCC55,"Substance Use Disorder, Moderate/Severe, or Substance Use with Complications",CMMI-HCC,RC1,RC1L1
+HCC56,"Substance Use Disorder, Mild, Except Alcohol and Cannabis",CMMI-HCC,RC1,RC1L1
+HCC57,Schizophrenia,CMMI-HCC,RC1,RC1L1
+HCC58,Reactive and Unspecified Psychosis,CMMI-HCC,RC1,RC1L1
+HCC59,"Major Depressive, Bipolar, and Paranoid Disorders",CMMI-HCC,RC1,RC1L1
+HCC6,Opportunistic Infections,CMMI-HCC,RC1,RC1L1
+HCC60,Personality Disorders,CMMI-HCC,RC1,RC1L1
+HCC70,Quadriplegia,CMMI-HCC,RC1,RC1L1
+HCC71,Paraplegia,CMMI-HCC,RC1,RC1L1
+HCC72,Spinal Cord Disorders/Injuries,CMMI-HCC,RC1,RC1L1
+HCC73,Amyotrophic Lateral Sclerosis and Other Motor Neuron Disease,CMMI-HCC,RC1,RC1L1
+HCC74,Cerebral Palsy,CMMI-HCC,RC1,RC1L1
+HCC75,Myasthenia Gravis/Myoneural Disorders and Guillain-Barre Syndrome/Inflammatory and Toxic Neuropathy,CMMI-HCC,RC1,RC1L1
+HCC76,Muscular Dystrophy,CMMI-HCC,RC1,RC1L1
+HCC77,Multiple Sclerosis,CMMI-HCC,RC1,RC1L1
+HCC78,Parkinson's and Huntington's Diseases,CMMI-HCC,RC1,RC1L1
+HCC79,Seizure Disorders and Convulsions,CMMI-HCC,RC1,RC1L1
+HCC8,Metastatic Cancer and Acute Leukemia,CMMI-HCC,RC1,RC1L1
+HCC80,"Coma, Brain Compression/Anoxic Damage",CMMI-HCC,RC1,RC1L1
+HCC82,Respirator Dependence/Tracheostomy Status,CMMI-HCC,RC1,RC1L1
+HCC83,Respiratory Arrest,CMMI-HCC,RC1,RC1L1
+HCC84,Cardio-Respiratory Failure and Shock,CMMI-HCC,RC1,RC1L1
+HCC85,Congestive Heart Failure,CMMI-HCC,RC1,RC1L1
+HCC86,Acute Myocardial Infarction,CMMI-HCC,RC1,RC1L1
+HCC87,Unstable Angina and Other Acute Ischemic Heart Disease,CMMI-HCC,RC1,RC1L1
+HCC88,Angina Pectoris,CMMI-HCC,RC1,RC1L1
+HCC9,Lung and Other Severe Cancers,CMMI-HCC,RC1,RC1L1
+HCC96,Specified Heart Arrhythmias,CMMI-HCC,RC1,RC1L1
+HCC99,Intracranial Hemorrhage,CMMI-HCC,RC1,RC1L1
 HCC1,HIV/AIDS,CMS-HCC,V20,V20H87L1
 HCC10,Lymphoma and Other Cancers,CMS-HCC,V20,V20H87L1
 HCC100,Ischemic or Unspecified Stroke,CMS-HCC,V20,V20H87L1

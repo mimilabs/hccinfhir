@@ -28,7 +28,7 @@ from .samples import (
     list_available_samples
 )
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __author__ = "Yubin Park"
 __email__ = "yubin.park@mimilabs.ai"
 

@@ -25,7 +25,9 @@ def categorize_demographics(age: Union[int, float],
                        low_income: bool = False,
                        lti: bool = False,
                        graft_months: int = None,
-                       prefix_override: Optional[PrefixOverride] = None
+                       prefix_override: Optional[PrefixOverride] = None,
+                       *,
+                       use_new_enrollee_category: bool = True
                        ) -> Demographics:
     """
     Categorize a beneficiary's demographics into risk adjustment categories.
@@ -44,9 +46,10 @@ def categorize_demographics(age: Union[int, float],
         snp: Whether beneficiary is in a Special Needs Plan
         low_income: Whether beneficiary is low income (RxHCC only)
         lti: Whether beneficiary is long-term institutionalized
-        graft_months: Number of months since transplant (ESRD only)
+        graft_months: Number of months since kidney transplant
         prefix_override: Optional prefix to override demographic detection
             (e.g., 'DI_', 'DNE_', 'INS_', 'CFA_', etc.)
+        use_new_enrollee_category: Use separate age/sex categories for new enrollees.
 
     Returns:
         Demographics object containing derived fields like age/sex category,
@@ -175,13 +178,14 @@ def categorize_demographics(age: Union[int, float],
             orec = '0' # Default to 0 if OREC is None
 
         # Determine prefix based on new_enrollee status
-        if new_enrollee:
+        use_new_enrollee = new_enrollee and use_new_enrollee_category
+        if use_new_enrollee:
             prefix = 'NEF' if std_sex == '2' else 'NEM'
         else:
             prefix = 'F' if std_sex == '2' else 'M'
 
         # CMS-HCC new enrollee logic with detailed 65-69 categories
-        if new_enrollee and not esrd:
+        if use_new_enrollee and not esrd:
             if age <= 34:
                 category = f'{prefix}0_34'
             elif 34 < age <= 44:

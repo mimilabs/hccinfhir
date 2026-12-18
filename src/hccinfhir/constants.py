@@ -10,11 +10,50 @@ References:
 - X12 834 Implementation Guides
 """
 
-from typing import Set, Dict
+from dataclasses import dataclass
+from typing import Dict, Literal, Set
 
+REACH_CONCURRENT_MODEL = "CMMI-HCC Concurrent Model V1"
 LEAD_CONCURRENT_MODEL = "CMMI-HCC Concurrent Model V2"
 LEAD_PROSPECTIVE_MODEL = "CMMI-HCC Prospective Model V1"
 LEAD_MODELS = frozenset({LEAD_CONCURRENT_MODEL, LEAD_PROSPECTIVE_MODEL})
+CMMI_MODEL_NAMES_BY_VERSION = {
+    "RC1": REACH_CONCURRENT_MODEL,
+    "LC1": REACH_CONCURRENT_MODEL,
+    "LC2": LEAD_CONCURRENT_MODEL,
+    "LP1": LEAD_PROSPECTIVE_MODEL,
+}
+
+
+@dataclass(frozen=True)
+class ConcurrentModelSpec:
+    """References and scoring inputs that vary across CMMI concurrent models."""
+
+    clinical_model: str
+    label_model: str
+    under_65_hccs: tuple[str, ...]
+    post_graft: Literal["indicator", "fraction"]
+    use_cms_hcc_demographics: bool = True
+    payment_hccs_only: bool = False
+
+
+CMMI_CONCURRENT_SPECS = {
+    REACH_CONCURRENT_MODEL: ConcurrentModelSpec(
+        clinical_model="CMS-HCC Model V24",
+        label_model=REACH_CONCURRENT_MODEL,
+        under_65_hccs=("46", "110", "136", "137"),
+        post_graft="indicator",
+        use_cms_hcc_demographics=False,
+        payment_hccs_only=True,
+    ),
+    LEAD_CONCURRENT_MODEL: ConcurrentModelSpec(
+        clinical_model="CMS-HCC Model V28",
+        label_model="CMS-HCC Model V28",
+        under_65_hccs=("107", "108", "109", "111", "277", "326", "327"),
+        post_graft="fraction",
+    ),
+}
+
 RXHCC_V08_MODELS = frozenset({
     "RxHCC Model V08",
     "RxHCC Model V08 PDP_AND_MAPD",
@@ -32,8 +71,10 @@ MODEL_ALIASES = {
     "rxhcc-v08-pdp-and-mapd": "RxHCC Model V08 PDP_AND_MAPD",
     "rxhcc-v08-pdp-only": "RxHCC Model V08 PDP_ONLY",
     "rxhcc-v08-mapd-only": "RxHCC Model V08 MAPD_ONLY",
+    "reach-c-v1": REACH_CONCURRENT_MODEL,
     "lead-c-v2": LEAD_CONCURRENT_MODEL,
     "lead-p-v1": LEAD_PROSPECTIVE_MODEL,
+    **{code.lower(): model for code, model in CMMI_MODEL_NAMES_BY_VERSION.items()},
 }
 CANONICAL_MODEL_NAMES = frozenset(MODEL_ALIASES.values())
 
@@ -55,8 +96,11 @@ def normalize_model_name(model_name: str) -> str:
 
 
 def get_clinical_model_name(model_name: str) -> str:
-    """Return the CMS clinical model supplying mappings, edits, and labels."""
-    if model_name in LEAD_MODELS:
+    """Return the CMS clinical model supplying diagnosis mappings and edits."""
+    concurrent_spec = CMMI_CONCURRENT_SPECS.get(model_name)
+    if concurrent_spec is not None:
+        return concurrent_spec.clinical_model
+    if model_name == LEAD_PROSPECTIVE_MODEL:
         return "CMS-HCC Model V28"
     if model_name in RXHCC_V08_MODELS:
         return "RxHCC Model V08"
@@ -67,10 +111,9 @@ def get_hierarchy_model_name(model_name: str) -> str:
     """Return the model supplying hierarchy rules.
 
     Distinct from get_clinical_model_name: clinical inputs (mappings, edits,
-    labels, chronic flags) may be shared across models that still carry their
-    own hierarchies. LEAD ships its own LC2/LP1 hierarchy rows while reusing
-    V28 clinical data, so it must resolve to itself here. The RxHCC 2027
-    plan variants have no hierarchy rows of their own and share V08's.
+    chronic flags) may be shared across models that carry their own hierarchies.
+    ACO REACH and LEAD use RC1 and LC2/LP1 hierarchy rows respectively. The
+    RxHCC 2027 plan variants share the base V08 hierarchy.
     """
     if model_name in RXHCC_V08_MODELS:
         return "RxHCC Model V08"

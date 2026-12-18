@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "hccinfhir"
-version = "0.5.1"
+dynamic = ["version"]
 authors = [
   { name="Yubin Park", email="yubin.park@mimilabs.ai" },
 ]
@@ -25,12 +25,15 @@ dependencies = [
 Homepage = "https://github.com/mimilabs/hccinfhir"
 Issues = "https://github.com/mimilabs/hccinfhir/issues"
 
-[tool.hatch.build]
-packages = ["src/hccinfhir"]
+[tool.hatch.version]
+path = "src/hccinfhir/__init__.py"
+
+[tool.hatch.build.targets.sdist]
 include = [
-    "*.py",
-    "*.json",
-    "*.csv"
+    "/src/hccinfhir",
+    "/README.md",
+    "/LICENSE",
+    "/pyproject.toml",
 ]
 
 [tool.hatch.build.targets.wheel]

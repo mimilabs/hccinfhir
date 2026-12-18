@@ -1,6 +1,6 @@
 from typing import Dict, Tuple, Optional, Set
 from hccinfhir.datamodels import ModelName, Demographics, PrefixOverride
-from hccinfhir.constants import LEAD_CONCURRENT_MODEL
+from hccinfhir.constants import CMMI_CONCURRENT_SPECS
 
 def get_coefficent_prefix(demographics: Demographics, 
                           model_name: ModelName = "CMS-HCC Model V28") -> str:
@@ -15,7 +15,7 @@ def get_coefficent_prefix(demographics: Demographics,
         String prefix used to look up coefficients for this beneficiary type
     """
     # Get base prefix based on model type
-    if model_name == LEAD_CONCURRENT_MODEL:
+    if model_name in CMMI_CONCURRENT_SPECS:
         return ''
     if 'ESRD' in model_name:
         if demographics.esrd:
@@ -94,7 +94,7 @@ def apply_coefficients(demographics: Demographics,
         for variables that are present (HCC in hcc_set or interaction value = 1)
     """
     # Get the coefficient prefix
-    if model_name == LEAD_CONCURRENT_MODEL:
+    if model_name in CMMI_CONCURRENT_SPECS:
         prefix = ''
     else:
         prefix = prefix_override if prefix_override is not None else get_coefficent_prefix(demographics, model_name)

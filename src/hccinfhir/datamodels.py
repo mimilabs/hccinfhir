@@ -7,6 +7,7 @@ ModelName = Literal[
     "CMS-HCC Model V22",
     "CMS-HCC Model V24",
     "CMS-HCC Model V28",
+    "CMMI-HCC Concurrent Model V1",
     "CMMI-HCC Concurrent Model V2",
     "CMMI-HCC Prospective Model V1",
     "CMS-HCC ESRD Model V21",
@@ -27,8 +28,13 @@ ModelAlias = Literal[
     "rxhcc-v08-pdp-and-mapd",
     "rxhcc-v08-pdp-only",
     "rxhcc-v08-mapd-only",
+    "reach-c-v1",
     "lead-c-v2",
     "lead-p-v1",
+    "RC1",
+    "LC1",
+    "LC2",
+    "LP1",
 ]
 
 ModelNameInput = Union[ModelName, ModelAlias]
@@ -189,7 +195,7 @@ class Demographics(BaseModel):
     snp: Optional[bool] = Field(False, description="True if beneficiary is in SNP")
     version: Optional[str] = Field("V2", description="Version of categorization used (V2, V4, V6)")
     low_income: Optional[bool] = Field(False, description="True if beneficiary is in low income; RxHCC only")
-    graft_months: Optional[int] = Field(None, description="Number of months since transplant; ESRD Model only")
+    graft_months: Optional[int] = Field(None, description="Months since kidney transplant for ESRD and ACO REACH High Needs models")
     category: Optional[str] = Field(None, description="[derived] Age-sex category code")
     non_aged: Optional[bool] = Field(False, description="[derived] True if age <= 64")
     orig_disabled: Optional[bool] = Field(False, description="[derived] True if originally disabled (OREC='1' and not currently disabled)")

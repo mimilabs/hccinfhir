@@ -1,5 +1,7 @@
 from hccinfhir.datamodels import Demographics, ModelInputs, ModelName
-from hccinfhir.constants import LEAD_CONCURRENT_MODEL, LEAD_PROSPECTIVE_MODEL, RXHCC_V08_MODELS
+from hccinfhir.constants import (
+    CMMI_CONCURRENT_SPECS, LEAD_PROSPECTIVE_MODEL, RXHCC_V08_MODELS,
+)
 from typing import Optional, List, Set, Dict
 
 def has_any_hcc(hcc_list: List[str], hcc_set: Set[str]) -> int:
@@ -186,7 +188,7 @@ def create_hcc_counts(hcc_set: Set[str], model_name: ModelName = "CMS-HCC Model 
     if model_name == LEAD_PROSPECTIVE_MODEL:
         return {}
 
-    if model_name == LEAD_CONCURRENT_MODEL:
+    if model_name in CMMI_CONCURRENT_SPECS:
         for i in range(5, 15):
             counts[f'D{i}'] = int(hcc_count == i)
         counts['D15P'] = int(hcc_count >= 15)
@@ -295,9 +297,9 @@ def create_disease_interactions(model_name: ModelName,
     """
     interactions = {}
     
-    if model_name == LEAD_CONCURRENT_MODEL:
-        # Concurrent V2 has seven additive age-under-65 HCC interactions.
-        for hcc in ('107', '108', '109', '111', '277', '326', '327'):
+    concurrent_spec = CMMI_CONCURRENT_SPECS.get(model_name)
+    if concurrent_spec is not None:
+        for hcc in concurrent_spec.under_65_hccs:
             interactions[f'HCC{hcc}_LT65'] = int(demographics.age < 65 and hcc in hcc_set)
     elif model_name == LEAD_PROSPECTIVE_MODEL:
         # Prospective V1 uses the six V28 disease interactions published by CMMI.
@@ -470,18 +472,18 @@ def apply_interactions(demographics: Demographics,
     """
     Calculate HCC interactions across CMS models. Handles CMS-HCC, ESRD, and RxHCC models.
     """
-    # Start with demographic interactions
-    interactions = create_demographic_interactions(demographics)
-    
-    # Add dual status interactions
-    interactions.update(create_dual_interactions(demographics))
+    interactions = {}
+    concurrent_spec = CMMI_CONCURRENT_SPECS.get(model_name)
+    if concurrent_spec is None or concurrent_spec.use_cms_hcc_demographics:
+        interactions.update(create_demographic_interactions(demographics))
+        interactions.update(create_dual_interactions(demographics))
     
     # Get diagnostic categories for the model
     diagnostic_cats = get_diagnostic_categories(model_name, hcc_set)
     
     interactions.update(create_disease_interactions(model_name, diagnostic_cats, demographics, hcc_set))
 
-    if model_name == LEAD_CONCURRENT_MODEL and model_inputs is not None:
+    if concurrent_spec is not None and concurrent_spec.post_graft == 'fraction' and model_inputs is not None:
         if model_inputs.high_needs_start:
             interactions[f'HN_{model_inputs.high_needs_start}'] = 1
 
@@ -490,6 +492,12 @@ def apply_interactions(demographics: Demographics,
             interactions[f'{age_prefix}_PG49_FRAC'] = model_inputs.post_graft_4_9_month_fraction
         if model_inputs.post_graft_10_plus_month_fraction > 0:
             interactions[f'{age_prefix}_PG10P_FRAC'] = model_inputs.post_graft_10_plus_month_fraction
+    elif concurrent_spec is not None and concurrent_spec.post_graft == 'indicator':
+        months = demographics.graft_months
+        if months is not None and months >= 4:
+            age_prefix = 'LT65' if demographics.age < 65 else 'GE65'
+            graft_band = 'PG49' if months < 10 else 'PG10P'
+            interactions[f'{age_prefix}_{graft_band}'] = 1
         
     # Add HCC counts
     interactions.update(create_hcc_counts(hcc_set, model_name))

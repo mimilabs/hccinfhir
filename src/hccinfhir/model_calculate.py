@@ -7,7 +7,10 @@ from hccinfhir.model_hierarchies import apply_hierarchies
 from hccinfhir.model_coefficients import apply_coefficients
 from hccinfhir.model_interactions import apply_interactions
 from hccinfhir.defaults import dx_to_cc_default, hierarchies_default, is_chronic_default, coefficients_default, labels_default, edits_default
-from hccinfhir.constants import LEAD_CONCURRENT_MODEL, get_clinical_model_name, normalize_model_name
+from hccinfhir.constants import (
+    CMMI_CONCURRENT_SPECS, LEAD_CONCURRENT_MODEL, get_clinical_model_name,
+    normalize_model_name,
+)
 
 def calculate_raf(diagnosis_codes: List[str],
                   model_name: ModelNameInput = "CMS-HCC Model V28",
@@ -71,6 +74,7 @@ def calculate_raf(diagnosis_codes: List[str],
         ValueError: If input parameters are invalid
     """
     model_name = normalize_model_name(model_name)
+    concurrent_spec = CMMI_CONCURRENT_SPECS.get(model_name)
 
     # Input validation
     if not isinstance(age, (int, float)) or age < 0:
@@ -102,10 +106,13 @@ def calculate_raf(diagnosis_codes: List[str],
                                            low_income,
                                            lti,
                                            graft_months,
-                                           prefix_override=prefix_override)
+                                           prefix_override=prefix_override,
+                                           use_new_enrollee_category=(
+                                               concurrent_spec is None or concurrent_spec.use_cms_hcc_demographics
+                                           ))
 
-    # LEAD uses the V28 ICD-10 mapping, age/sex edits, chronic flags, and labels.
     clinical_model_name = get_clinical_model_name(model_name)
+    label_model_name = concurrent_spec.label_model if concurrent_spec is not None else clinical_model_name
     
     cc_to_dx = apply_mapping(diagnosis_codes,
                              clinical_model_name,
@@ -115,19 +122,20 @@ def calculate_raf(diagnosis_codes: List[str],
     cc_to_dx = apply_edits(cc_to_dx, age, sex, clinical_model_name, edits_mapping, switch_edits=switch_edits)
 
     hcc_set = set(cc_to_dx.keys())
+    if concurrent_spec is not None and concurrent_spec.payment_hccs_only:
+        # A published zero coefficient still identifies an HCC in the model.
+        hcc_set = {hcc for hcc in hcc_set if (f'hcc{hcc}', model_name) in coefficients_mapping}
     hcc_set = apply_hierarchies(hcc_set, model_name, hierarchies_mapping)
     interactions = apply_interactions(demographics, hcc_set, model_name, model_inputs)
     coefficients = apply_coefficients(demographics, hcc_set, interactions, model_name,
                                      coefficients_mapping, prefix_override=prefix_override)
 
-    hcc_chronic = set()
-    interactions_chronic = {}
-    for hcc in hcc_set:
-        if is_chronic_mapping.get((hcc, clinical_model_name), False):
-            hcc_chronic.add(hcc)
-        interactions_chronic = apply_interactions(
-            demographics, hcc_chronic, model_name, model_inputs
-        )
+    hcc_chronic = {hcc for hcc in hcc_set if is_chronic_mapping.get((hcc, clinical_model_name), False)}
+    indicator_graft = concurrent_spec is not None and concurrent_spec.post_graft == 'indicator'
+    interactions_chronic = (
+        apply_interactions(demographics, hcc_chronic, model_name, model_inputs)
+        if hcc_set or indicator_graft else {}
+    )
 
     demographic_interactions = {}
     for key, value in interactions.items():
@@ -140,6 +148,8 @@ def calculate_raf(diagnosis_codes: List[str],
         elif key.startswith('OriginallyDisabled_'):
             demographic_interactions[key] = value
         elif key == 'LTIMCAID':
+            demographic_interactions[key] = value
+        elif indicator_graft and key.startswith(('LT65_PG', 'GE65_PG')):
             demographic_interactions[key] = value
 
     coefficients_demographics = apply_coefficients(demographics,
@@ -167,7 +177,7 @@ def calculate_raf(diagnosis_codes: List[str],
     # Build HCC details with labels and chronic status
     hcc_details = []
     for hcc in hcc_set:
-        label = labels_mapping.get((hcc, clinical_model_name))
+        label = labels_mapping.get((hcc, label_model_name))
         is_chronic = is_chronic_mapping.get((hcc, clinical_model_name), False)
         coef = coefficients.get(hcc)
         hcc_details.append(HCCDetail(

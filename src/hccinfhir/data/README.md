@@ -16,6 +16,7 @@ conventions the loader code depends on.
 | `ra_eligible_cpt_hcpcs_*.csv` | `mimi_ws_1.cmspayment.ra_eligible_cpt_hcpcs` |
 | `ra_hierarchies_*.csv` | `mimi_ws_1.cmspayment.ra_hierarchies` |
 | `ra_coefficients_*.csv` | `mimi_ws_1.cmspayment.ra_coefficients` |
+| `ra_labels_*.csv` | `mimi_ws_1.cmspayment.ra_labels` |
 
 `ra_dx_edits.csv` has a different source — see [Diagnosis edits](#diagnosis-edits-ra_dx_editscsv)
 below. `hcc_is_chronic.csv` is **not** covered here yet.
@@ -88,6 +89,8 @@ doesn't silently mix in. In `ra_eligible_cpt_hcpcs` there is **no** `year` colum
   `cc_parent,cc_child,model_domain,model_version,model_fullname`.
 - **coefficients** (`ra_coefficients_*.csv`): header
   `coefficient,value,model_domain,model_version`.
+- **labels** (`ra_labels_*.csv`): header
+  `cc,label,model_domain,model_version,model_fullname`.
 
 ## Regeneration SQL
 
@@ -173,6 +176,22 @@ INNER JOIN preferred_records p
  AND r.eff_last_date = p.latest_eff_last_date
 ORDER BY r.model_domain, r.model_version, r.coefficient;
 ```
+
+### ACO REACH High Needs PY2026 (`RC1`)
+
+The 2026 files include 128 coefficients, 65 hierarchy pairs, and 85 labels for
+`model_domain = 'CMMI-HCC'` and `model_version = 'RC1'`. To refresh this model,
+export only those rows from the three source tables using
+`eff_first_date = DATE '2026-01-01'` and `eff_last_date = DATE '2026-12-31'`.
+Select columns in the CSV order above, preserving four decimal places for the
+coefficients. The HCC78 label preserves the apostrophes from CMS's Table B-1.
+The loaders resolve `RC1` and `LC1` to the same Concurrent V1 configuration.
+
+RC1 uses the existing CMS-HCC V24 ICD-10-CM crosswalk for the `2026-01-01`
+vintage. After diagnosis edits, the runtime identifies payment HCCs from the
+published RC1 HCC coefficient keys, including zero-valued factors. It applies
+RC1 hierarchies before counting the remaining payment HCCs.
+[CMS PY2026 specification, Appendices A and B](https://www.cms.gov/priorities/innovation/files/aco-reach-py26-risk-adjustment.pdf#page=36)
 
 ## Model coverage by year (dx → cc)
 

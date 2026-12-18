@@ -15,10 +15,9 @@ under "RxHCC Model R08". These tests pin the exact set of model names every
 loader produces from every bundled file, so any change to the reconstruction
 rule has to be deliberate.
 
-Expected values were captured from the loaders before they were unified and
-must not be edited to make a refactor pass. Entries that are not valid
-ModelName values (e.g. "CMS-HCC Model V20") are intentional: they come from
-reference rows for unsupported model versions and are simply never looked up.
+Expected values pin the model keys produced by the loaders and include models
+added to the bundled reference files. Entries such as "CMS-HCC Model V20"
+come from reference rows for unsupported model versions.
 """
 
 import pytest
@@ -38,6 +37,7 @@ CMS_CORE = [
     "CMS-HCC Model V28",
 ]
 LEAD = ["CMMI-HCC Concurrent Model V2", "CMMI-HCC Prospective Model V1"]
+REACH = ["CMMI-HCC Concurrent Model V1"]
 
 EXPECTED = {
     (load_is_chronic, "hcc_is_chronic.csv"): sorted(
@@ -49,7 +49,7 @@ EXPECTED = {
         + ["CMS-HCC ESRD Model V20", "CMS-HCC ESRD Model V24", "RxHCC Model V08"]
     ),
     (load_hierarchies, "ra_hierarchies_2026.csv"): sorted(
-        CMS_CORE + LEAD
+        CMS_CORE + LEAD + REACH
         + ["CMS-HCC Model V20", "CMS-HCC ESRD Model V21", "CMS-HCC ESRD Model V24"]
         + ["RxHCC Model V05", "RxHCC Model V08"]
     ),
@@ -58,7 +58,7 @@ EXPECTED = {
         + ["CMS-HCC ESRD Model V21", "CMS-HCC ESRD Model V24", "RxHCC Model V08"]
     ),
     (load_coefficients, "ra_coefficients_2026.csv"): sorted(
-        CMS_CORE + LEAD
+        CMS_CORE + LEAD + REACH
         + ["CMS-HCC Model V21", "CMS-HCC ESRD Model V21", "CMS-HCC ESRD Model V24"]
         + ["RxHCC Model V05", "RxHCC Model V08"]
     ),
@@ -71,7 +71,7 @@ EXPECTED = {
         ]
     ),
     (load_labels, "ra_labels_2026.csv"): sorted(
-        CMS_CORE + ["CMS-HCC Model V20"]
+        CMS_CORE + REACH + ["CMS-HCC Model V20"]
         + ["CMS-HCC ESRD Model V21", "CMS-HCC ESRD Model V24"]
         + ["RxHCC Model V05", "RxHCC Model V08"]
     ),
@@ -82,11 +82,11 @@ EXPECTED_KEY_COUNTS = {
     (load_is_chronic, "hcc_is_chronic.csv"): 1280,
     (load_is_chronic, "hcc_is_chronic_without_esrd_model.csv"): 875,
     (load_hierarchies, "ra_hierarchies_2025.csv"): 235,
-    (load_hierarchies, "ra_hierarchies_2026.csv"): 463,
+    (load_hierarchies, "ra_hierarchies_2026.csv"): 498,
     (load_coefficients, "ra_coefficients_2025.csv"): 5523,
-    (load_coefficients, "ra_coefficients_2026.csv"): 8551,
+    (load_coefficients, "ra_coefficients_2026.csv"): 8679,
     (load_coefficients, "ra_proposed_coefficients_2027.csv"): 3721,
-    (load_labels, "ra_labels_2026.csv"): 783,
+    (load_labels, "ra_labels_2026.csv"): 868,
 }
 
 
@@ -118,7 +118,7 @@ def test_no_loader_emits_an_unnormalized_version_key():
     for loader, filename in EXPECTED:
         for _, model_name in loader(filename):
             version = model_name.rsplit(" ", 1)[-1].split("_")[0]
-            assert not version.startswith(("R0", "C2", "D2", "LC", "LP")), (
+            assert not version.startswith(("R0", "C2", "D2", "LC", "LP", "RC")), (
                 f"{loader.__name__}({filename}) produced {model_name!r}"
             )
 
@@ -136,7 +136,9 @@ def test_no_loader_emits_an_unnormalized_version_key():
     ("ESRD", "D21", "CMS-HCC ESRD Model V21"),
     ("RxHCC", "R08_PDP_ONLY", "RxHCC Model V08 PDP_ONLY"),
     ("RxHCC", "R08_PDP_AND_MAPD", "RxHCC Model V08 PDP_AND_MAPD"),
-    # LEAD carries explicit names rather than a version number
+    # CMMI-HCC file codes identify the program and scoring design
+    ("CMMI-HCC", "RC1", "CMMI-HCC Concurrent Model V1"),
+    ("CMMI-HCC", "LC1", "CMMI-HCC Concurrent Model V1"),
     ("CMMI-HCC", "LC2", "CMMI-HCC Concurrent Model V2"),
     ("CMMI-HCC", "LP1", "CMMI-HCC Prospective Model V1"),
 ])

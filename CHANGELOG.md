@@ -1,3 +1,15 @@
+# CHANGELOG v0.6.0 — ACO REACH High Needs risk adjustment
+
+- Added PY2026 ACO REACH CMMI-HCC Concurrent V1 (`reach-c-v1`, `RC1`, `LC1`) to the
+  standard diagnosis, FHIR, and service-data scoring APIs.
+- Bundled the RC1 coefficients, hierarchies, and labels from mimilabs Databricks.
+  The model uses the CMS-HCC V24 diagnosis crosswalk and edits with RC1 payment
+  HCC counts, under-65 interactions, and post-graft indicators.
+- Defined REACH and LEAD concurrent model settings together and made the
+  runtime version the source for package metadata.
+
+---
+
 # CHANGELOG v0.5.1 — RxHCC V08 hierarchies and X12 calendar dates
 
 ## Summary

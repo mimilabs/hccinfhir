@@ -2,7 +2,7 @@ from typing import Set, Dict, Tuple, Optional
 from pathlib import Path
 import importlib.resources
 from hccinfhir.datamodels import ModelName, ProcFilteringFilename, DxCCMappingFilename
-from hccinfhir.constants import LEAD_CONCURRENT_MODEL, LEAD_PROSPECTIVE_MODEL
+from hccinfhir.constants import CMMI_MODEL_NAMES_BY_VERSION
 from hccinfhir.model_edits import EditRule
 
 
@@ -77,12 +77,9 @@ def _build_model_name(model_domain: str, model_version: str) -> ModelName:
         Canonical model name, e.g. "CMS-HCC ESRD Model V21",
         "RxHCC Model V08 PDP_ONLY".
     """
-    # LEAD carries explicit names rather than a version number.
-    if model_domain == 'CMMI-HCC':
-        if model_version == 'LC2':
-            return LEAD_CONCURRENT_MODEL
-        if model_version == 'LP1':
-            return LEAD_PROSPECTIVE_MODEL
+    # CMMI-HCC file codes identify the program and scoring design.
+    if model_domain == 'CMMI-HCC' and model_version in CMMI_MODEL_NAMES_BY_VERSION:
+        return CMMI_MODEL_NAMES_BY_VERSION[model_version]
 
     # Split an optional plan variant: "R08_PDP_ONLY" -> "R08" + "PDP_ONLY"
     base_version, _, variant = model_version.partition('_')

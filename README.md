@@ -537,8 +537,9 @@ result = processor.calculate_from_diagnosis(["E11.9"], Demographics(age=75, sex=
 | `"CMS-HCC Model V22"` | `"cms-v22"` | 2024-2025 | Community populations |
 | `"CMS-HCC Model V24"` | `"cms-v24"` | 2024-2026 | Community populations |
 | `"CMS-HCC Model V28"` | `"cms-v28"` | 2025-2026 | Community populations |
-| `"CMMI-HCC Concurrent Model V2"` | `"lead-c-v2"` | LEAD (2027+) | High Needs beneficiaries |
-| `"CMMI-HCC Prospective Model V1"` | `"lead-p-v1"` | LEAD (2027+) | Non-High Needs community beneficiaries |
+| `"CMMI-HCC Concurrent Model V1"` | `"reach-c-v1"`, `"RC1"`, `"LC1"` | ACO REACH (2026) | High Needs beneficiaries |
+| `"CMMI-HCC Concurrent Model V2"` | `"lead-c-v2"`, `"LC2"` | LEAD (2027+) | High Needs beneficiaries |
+| `"CMMI-HCC Prospective Model V1"` | `"lead-p-v1"`, `"LP1"` | LEAD (2027+) | Non-High Needs community beneficiaries |
 | `"CMS-HCC ESRD Model V21"` | `"esrd-v21"` | 2024-2025 | ESRD populations |
 | `"CMS-HCC ESRD Model V24"` | `"esrd-v24"` | 2025-2026 | ESRD populations |
 | `"RxHCC Model V08"` | `"rxhcc-v08"` | 2024-2026 | Part D prescription drug |
@@ -552,6 +553,29 @@ name so saved outputs remain explicit and reproducible.
 ```python
 processor = HCCInFHIR(model_name="cms-v28")
 ```
+
+### ACO REACH High Needs (PY2026)
+
+Select `reach-c-v1` with the bundled 2026 reference files. Supply diagnoses
+from the beneficiary's eligible months in the performance year. The model uses
+the CMS-HCC V24 ICD-10-CM crosswalk and the ACO REACH hierarchies. `risk_score`
+is the raw beneficiary score. Use CMS-HCC ESRD V24 for dialysis and the first
+three months after kidney transplant, per CMS program rules.
+[CMS PY2026 methodology](https://www.cms.gov/priorities/innovation/files/aco-reach-py26-risk-adjustment.pdf#page=19)
+
+```python
+from hccinfhir import Demographics, HCCInFHIR
+
+reach = HCCInFHIR(model_name="reach-c-v1")
+result = reach.calculate_from_diagnosis(
+    ["E11.9", "N18.4", "N18.30"],
+    Demographics(age=62, sex="F"),
+)
+print(f"{result.risk_score:.4f}")  # 0.8036, CMS Table 6 beneficiary C
+```
+
+For eligible kidney transplant recipients, pass `graft_months` through
+`Demographics` to apply the age-specific 4–9 or 10+ month indicator.
 
 ### Model-dependent inputs
 

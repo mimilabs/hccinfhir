@@ -919,7 +919,7 @@ result = processor.calculate_from_diagnosis(
     diagnosis_codes,
     demographics,
     maci=0.059,         # MA Coding Intensity Adjustment (5.9% reduction for 2026)
-    norm_factor=1.015,  # Normalization factor (1.5% for 2026)
+    norm_factor=1.067,  # Normalization factor for V28 in 2026
     frailty_score=0.0   # Frailty adjustment (if applicable)
 )
 
@@ -929,8 +929,8 @@ print(f"Payment Adjustment: {((result.risk_score_payment / result.risk_score) - 
 ```
 
 **Common Adjustment Values**:
-- **MACI** (MA Coding Intensity): 5.94% (2025), 5.90% (2026)
-- **Normalization**: 1.022 (2025), 1.015 (2026)
+- **MACI** (MA Coding Intensity): 5.90% (2025 and 2026)
+- **Normalization** (V28): 1.045 (2025), 1.067 (2026). Other models have their own factors, for example V24 is 1.153 in 2025.
 - **Frailty**: 0.0 to 0.6 (when applicable)
 
 ### Demographic Prefix Override

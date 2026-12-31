@@ -372,7 +372,7 @@ def create_disease_interactions(model_name: ModelName,
         # Base V24/V22 disease interactions
         interactions.update({
             'HCC47_gCancer': int('47' in hcc_set) * diagnostic_cats['CANCER'],
-            'HCC85_gDiabetesMellitus': int('85' in hcc_set) * diagnostic_cats['DIABETES'],
+            'HCC85_gDiabetesMellit': int('85' in hcc_set) * diagnostic_cats['DIABETES'],
             'HCC85_gCopdCF': int('85' in hcc_set) * diagnostic_cats['gCopdCF'],
             'HCC85_gRenal': int('85' in hcc_set) * diagnostic_cats['RENAL'],
             'gRespDepandArre_gCopdCF': diagnostic_cats['CARD_RESP_FAIL'] * diagnostic_cats['gCopdCF'],

@@ -1,4 +1,5 @@
 import pytest
+from hccinfhir.defaults import coefficients_default
 from hccinfhir.model_calculate import calculate_raf
 
 def test_basic_cms_hcc_calculation():
@@ -141,3 +142,12 @@ def test_hf_hcc238_v28():  # Test for heart failure and specified heart arrhythm
     )
     assert isinstance(result.risk_score, float)
     assert 'HF_HCC238_V28' not in result.interactions # No interaction should be 
+
+@pytest.mark.parametrize("age,dual,prefix", [(72, "00", "CNA"), (72, "02", "CFA"), (55, "00", "CND")])
+def test_v22_heart_failure_diabetes_interaction(age, dual, prefix):
+    model_name = "CMS-HCC Model V22"
+    result = calculate_raf(["E11.9", "I50.9"], model_name, age=age, sex="F", orec="1", dual_elgbl_cd=dual)
+
+    # CMS truncates the name: HCC85_gDiabetesMellit
+    factor = coefficients_default[(f"{prefix}_HCC85_gDiabetesMellit".lower(), model_name)]
+    assert result.coefficients["HCC85_gDiabetesMellit"] == factor

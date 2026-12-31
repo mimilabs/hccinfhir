@@ -184,8 +184,9 @@ def categorize_demographics(age: Union[int, float],
         else:
             prefix = 'F' if std_sex == '2' else 'M'
 
-        # CMS-HCC new enrollee logic with detailed 65-69 categories
-        if use_new_enrollee and not esrd:
+        # New enrollee logic with detailed 65-69 categories. RxHCC (V4) uses it
+        # for ESRD beneficiaries too; the ESRD models group ages 65-69.
+        if use_new_enrollee and (not esrd or version == 'V4'):
             if age <= 34:
                 category = f'{prefix}0_34'
             elif 34 < age <= 44:
@@ -219,7 +220,7 @@ def categorize_demographics(age: Union[int, float],
             else:
                 category = f'{prefix}95_GT'
 
-        # Standard logic with grouped 65_69 (for non-new-enrollee OR ESRD)
+        # Standard logic with grouped 65_69 (for non-new-enrollee OR ESRD models)
         else:
             age_ranges = [
                 (-1, 34, '0_34'),

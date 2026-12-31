@@ -189,8 +189,10 @@ CREC_ESRD_CODES: Set[str] = {'2', '3'}
 # ESRD model prefixes
 ESRD_PREFIXES: Set[str] = {'DI_', 'DNE_', 'GI_', 'GNE_', 'GFPA_', 'GFPN_', 'GNPA_', 'GNPN_'}
 
-# CMS-HCC new enrollee prefixes
-NEW_ENROLLEE_PREFIXES: Set[str] = {'NE_', 'SNPNE_', 'DNE_', 'GNE_'}
+# New enrollee prefixes (CMS-HCC, ESRD, RxHCC)
+NEW_ENROLLEE_PREFIXES: Set[str] = {
+    'NE_', 'SNPNE_', 'DNE_', 'GNE_', 'Rx_NE_Lo_', 'Rx_NE_NoLo_', 'Rx_NE_LTI_',
+}
 
 # CMS-HCC community prefixes
 COMMUNITY_PREFIXES: Set[str] = {'CNA_', 'CND_', 'CFA_', 'CFD_', 'CPA_', 'CPD_'}

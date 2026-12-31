@@ -149,6 +149,8 @@ def calculate_raf(diagnosis_codes: List[str],
             demographic_interactions[key] = value
         elif key == 'LTIMCAID':
             demographic_interactions[key] = value
+        elif key in ('ORIGDS', 'F65OD', 'M65OD') or key.startswith(('NESRD_', 'ESRD_')):
+            demographic_interactions[key] = value
         elif indicator_graft and key.startswith(('LT65_PG', 'GE65_PG')):
             demographic_interactions[key] = value
 

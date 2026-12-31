@@ -91,6 +91,21 @@ def create_demographic_interactions(demographics: Demographics) -> dict:
         f'ND_PBD_ORIGDIS_{demographics.category}': int(not fbd and ne_origds)
     })
 
+    # RxHCC only (V4)
+    if demographics.version == 'V4':
+        if demographics.new_enrollee:
+            # ESRD x originally disabled x age/sex; the whole new enrollee score.
+            # Looked up as Rx_NE_{Lo,NoLo,LTI}_{NESRD,ESRD}_{NOD,OD}_x_F65
+            esrd = 'ESRD' if demographics.esrd else 'NESRD'
+            origds = 'OD' if demographics.orig_disabled else 'NOD'
+            age_sex = demographics.category[len('NE'):]
+            interactions[f'{esrd}_{origds}_x_{age_sex}'] = 1
+        elif demographics.orig_disabled:
+            # Continuing enrollees: Rx_CE_LTI_ORIGDS or Rx_CE_{Low,NoLow}Aged_{F,M}65OD.
+            # Each segment has only one of them in the coefficient table.
+            interactions['ORIGDS'] = 1
+            interactions['F65OD' if is_female else 'M65OD'] = 1
+
     # Functioning Graft Duration "transplant bumps" for ESRD models
     # All looked up WITHOUT prefix - they match directly by name
     if graft_months and graft_months >= 4:
@@ -357,7 +372,7 @@ def create_disease_interactions(model_name: ModelName,
         # Base V24/V22 disease interactions
         interactions.update({
             'HCC47_gCancer': int('47' in hcc_set) * diagnostic_cats['CANCER'],
-            'HCC85_gDiabetesMellitus': int('85' in hcc_set) * diagnostic_cats['DIABETES'],
+            'HCC85_gDiabetesMellit': int('85' in hcc_set) * diagnostic_cats['DIABETES'],
             'HCC85_gCopdCF': int('85' in hcc_set) * diagnostic_cats['gCopdCF'],
             'HCC85_gRenal': int('85' in hcc_set) * diagnostic_cats['RENAL'],
             'gRespDepandArre_gCopdCF': diagnostic_cats['CARD_RESP_FAIL'] * diagnostic_cats['gCopdCF'],
